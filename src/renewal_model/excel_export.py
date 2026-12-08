@@ -65,7 +65,12 @@ def build_workbook(df: pd.DataFrame, as_of, path: str) -> None:
         "h": wb.add_format({"bold": True, "bg_color": "#1F3A5F", "font_color": "#FFFFFF", "border": 1, "text_wrap": True, "valign": "top"}),
         "hh": wb.add_format({"bold": True, "bg_color": "#6B7A8F", "font_color": "#FFFFFF", "border": 1, "text_wrap": True, "valign": "top"}),
         "date": wb.add_format({"num_format": "yyyy-mm-dd"}),
-        "usd": wb.add_format({"num_format": "#,##0"}),
+        # Rupees with Indian digit grouping (12,34,567). Excel cannot divide by a lakh in a number
+        # format, so cells hold whole rupees; the HTML summary and README show lakhs.
+        "usd": wb.add_format({"num_format": (
+            f"[>=10000000][${config.CURRENCY_SYMBOL}-4009]##\\,##\\,##\\,##0;"
+            f"[>=100000][${config.CURRENCY_SYMBOL}-4009]##\\,##\\,##0;"
+            f"[${config.CURRENCY_SYMBOL}-4009]#,##0")}),
         "pct": wb.add_format({"num_format": "0.0%"}),
         "num1": wb.add_format({"num_format": "0.0"}),
         "bold": wb.add_format({"bold": True}),
@@ -163,7 +168,7 @@ def build_workbook(df: pd.DataFrame, as_of, path: str) -> None:
             "arr_base": "=" + at("base_date"),
             "arr_asof": "=" + at("asof_date"),
             "arr_asof_capped": f"=IF({L['arr_base']}>0,MIN({L['arr_base']},{L['arr_asof']}),0)",
-            "days_to_renewal": f'=IF({L["churn_date"]}="","",{L["renewal_date"]}-asof_date)',
+            "days_to_renewal": f'=IF({L["churn_date"]}<>"","",{L["renewal_date"]}-asof_date)',
             "risk_score": (f'=IF({L["churn_date"]}<>"","",ROUND(100*(w_usage*(100-{L["product_usage_score"]})/100'
                            f'+w_tickets*MIN({L["support_tickets_90d"]},ticket_cap)/ticket_cap'
                            f'+w_nps*(10-IF({L["nps"]}="",nps_neutral,{L["nps"]}))/10),1))'),
@@ -385,6 +390,7 @@ def build_workbook(df: pd.DataFrame, as_of, path: str) -> None:
         ("3. Analysis sheets use SUMIFS / COUNTIFS over named ranges (acc_ARR, acc_churn_date, ...) and XLOOKUP for lists.", None),
         ("4. Check cells (green) must read 0: they reconcile each bridge to the sum of live ARR.", None),
         ("5. Cached values were computed independently in pandas; Excel recalculates every formula on open.", None),
+        (f"6. Money is in {config.CURRENCY_CODE} ({config.CURRENCY_SYMBOL}), stored as whole rupees and shown with Indian digit grouping; 1 lakh = {config.MONEY_UNIT:,}.", None),
         ("", None),
         ("Sheets: Monthly_Bridge, TTM_Bridge, By_Segment, By_Cohort, Renewal_Pipeline, Risk_List.", None),
         ("Definitions and limitations are in the repository README.", None),

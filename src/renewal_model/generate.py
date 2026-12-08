@@ -21,11 +21,10 @@ PLANS = {
     "Mid-market": ("Growth", "Scale"),
     "Enterprise": ("Scale", "Enterprise"),
 }
-SEG_SHARE = {"SMB": 0.55, "Mid-market": 0.33, "Enterprise": 0.12}
-ARR_RANGE = {"SMB": (4_000, 30_000), "Mid-market": (30_000, 150_000), "Enterprise": (150_000, 900_000)}
+SEG_SHARE = config.SEG_SHARE
 TERM_PROBS = {"SMB": (0.75, 0.20, 0.05), "Mid-market": (0.45, 0.40, 0.15), "Enterprise": (0.20, 0.40, 0.40)}
 RISK_BETA = {"SMB": (2.4, 4.6), "Mid-market": (2.0, 5.0), "Enterprise": (1.8, 6.0)}
-CHURN_MULT = {"SMB": 1.25, "Mid-market": 1.0, "Enterprise": 0.7}
+CHURN_MULT = config.CHURN_MULT
 TICKET_MULT = {"SMB": 0.8, "Mid-market": 1.0, "Enterprise": 1.4}
 CSM_OWNERS = tuple(f"CSM-{i:02d}" for i in range(1, 9))
 TERMS = (12, 24, 36)
@@ -58,9 +57,9 @@ def generate_accounts(
 
     for i in range(1, n + 1):
         segment = rng.choice(list(SEG_SHARE), p=list(SEG_SHARE.values()))
-        lo, hi = ARR_RANGE[segment]
-        arr = int(np.clip(rng.lognormal(np.log((lo * hi) ** 0.5), 0.45), lo, hi))
-        arr = int(round(arr, -2))
+        lo, hi = (v * config.ARR_SCALE for v in config.ARR_RANGE[segment])
+        arr = float(np.clip(rng.lognormal(np.log((lo * hi) ** 0.5), 0.35), lo, hi))
+        arr = int(round(arr / config.ARR_ROUND_TO) * config.ARR_ROUND_TO)
         term = int(rng.choice(TERMS, p=TERM_PROBS[segment]))
         start = first_start + pd.Timedelta(days=int(span_days * rng.random() ** 0.75))
         risk = float(rng.beta(*RISK_BETA[segment]))
@@ -93,8 +92,8 @@ def generate_accounts(
 
         exp_date = event(0.30 * (1 - risk))
         con_date = event(0.05 + 0.30 * risk)
-        exp_arr = int(round(arr * rng.uniform(0.10, 0.50), -2)) if pd.notna(exp_date) else 0
-        con_arr = int(round(arr * rng.uniform(0.10, 0.35), -2)) if pd.notna(con_date) else 0
+        exp_arr = int(round(arr * rng.uniform(0.10, 0.50), -3)) if pd.notna(exp_date) else 0
+        con_arr = int(round(arr * rng.uniform(0.10, 0.35), -3)) if pd.notna(con_date) else 0
         if exp_arr == 0:
             exp_date = pd.NaT
         if con_arr == 0:

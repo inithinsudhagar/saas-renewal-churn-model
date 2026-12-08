@@ -40,7 +40,7 @@ def summary_numbers(df: pd.DataFrame, as_of) -> dict:
 
 
 def _money(x: float) -> str:
-    return f"${x / 1e6:,.2f}M" if abs(x) >= 1e6 else f"${x / 1e3:,.0f}K"
+    return config.format_money(x)
 
 
 def _waterfall_svg(b: dict) -> str:

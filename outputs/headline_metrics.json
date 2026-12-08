@@ -1,63 +1,63 @@
 {
   "as_of": "2026-12-08",
-  "accounts": 500,
-  "active_accounts": 406,
+  "accounts": 100,
+  "active_accounts": 75,
   "bridge": {
-    "starting_arr": 27154900.0,
-    "new_arr": 8391600.0,
-    "expansion_arr": 1087600.0,
-    "contraction_arr": 668700.0,
-    "churned_arr": 2367000.0,
-    "ending_arr": 33598400.0
+    "starting_arr": 2840000.0,
+    "new_arr": 1068000.0,
+    "expansion_arr": 241000.0,
+    "contraction_arr": 65000.0,
+    "churned_arr": 393000.0,
+    "ending_arr": 3691000.0
   },
-  "ttm_nrr": 0.9272101904260373,
-  "ttm_grr": 0.8956910170908381,
-  "ttm_logo_churn": 0.14285714285714285,
-  "ttm_base_logos": 322,
-  "ttm_churned_logos": 46,
+  "ttm_nrr": 0.8926056338028169,
+  "ttm_grr": 0.8538732394366197,
+  "ttm_logo_churn": 0.18181818181818182,
+  "ttm_base_logos": 66,
+  "ttm_churned_logos": 12,
   "segments": {
     "Enterprise": {
-      "base_arr": 17367100.0,
-      "nrr": 0.954183484865061,
-      "grr": 0.9267292754691342,
-      "logo_churn": 0.02564102564102564,
-      "base_logos": 39
+      "base_arr": 1305000.0,
+      "nrr": 0.9501915708812261,
+      "grr": 0.8827586206896552,
+      "logo_churn": 0.07692307692307693,
+      "base_logos": 13
     },
     "Mid-market": {
-      "base_arr": 7628000.0,
-      "nrr": 0.9002359727320398,
-      "grr": 0.8574200314630309,
-      "logo_churn": 0.12173913043478261,
-      "base_logos": 115
+      "base_arr": 786000.0,
+      "nrr": 0.9223918575063613,
+      "grr": 0.9122137404580153,
+      "logo_churn": 0.11764705882352941,
+      "base_logos": 17
     },
     "SMB": {
-      "base_arr": 2159800.0,
-      "nrr": 0.8055838503565145,
-      "grr": 0.7812760440781554,
-      "logo_churn": 0.18452380952380953,
-      "base_logos": 168
+      "base_arr": 749000.0,
+      "nrr": 0.7610146862483311,
+      "grr": 0.7423230974632844,
+      "logo_churn": 0.25,
+      "base_logos": 36
     }
   },
-  "pipeline_accounts": 48,
-  "pipeline_arr": 2933900.0,
+  "pipeline_accounts": 11,
+  "pipeline_arr": 428000.0,
   "sla": {
     "On track": {
-      "accounts": 22,
-      "arr": 2041300.0
+      "accounts": 7,
+      "arr": 222000.0
     },
     "At risk": {
-      "accounts": 17,
-      "arr": 607200.0
+      "accounts": 3,
+      "arr": 180000.0
     },
     "SLA breach": {
-      "accounts": 9,
-      "arr": 285400.0
+      "accounts": 1,
+      "arr": 26000.0
     }
   },
   "risk_bands": {
-    "High": 33,
-    "Medium": 114,
-    "Low": 259
+    "High": 5,
+    "Medium": 21,
+    "Low": 49
   },
-  "high_risk_arr": 3038200.0
+  "high_risk_arr": 359000.0
 }

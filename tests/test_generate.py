@@ -22,7 +22,7 @@ def test_different_seed_differs(accounts):
 
 
 def test_shape_columns_and_uniqueness(accounts):
-    assert len(accounts) == 500
+    assert len(accounts) == config.N_ACCOUNTS
     assert list(accounts.columns) == generate.COLUMNS
     assert accounts["account_id"].is_unique
     assert set(accounts["segment"]) == set(config.SEGMENTS)
@@ -75,3 +75,33 @@ def test_generated_bridge_reconciles(accounts):
 def test_no_pii_like_columns(accounts):
     banned = ("name", "email", "phone", "address")
     assert not [c for c in accounts.columns if any(b in c.lower() for b in banned)]
+
+
+def test_contract_values_stay_inside_the_configured_segment_bands(accounts):
+    for seg, (lo, hi) in config.ARR_RANGE.items():
+        arr = accounts.loc[accounts["segment"] == seg, "ARR"]
+        assert arr.between(lo * config.ARR_SCALE, hi * config.ARR_SCALE).all()
+        assert (arr % config.ARR_ROUND_TO == 0).all()
+
+
+def test_scale_parameter_rescales_contracts(monkeypatch):
+    base = generate.generate_accounts()["ARR"].sum()
+    monkeypatch.setattr(config, "ARR_SCALE", 2.0)
+    assert generate.generate_accounts()["ARR"].sum() > 1.8 * base
+
+
+def test_book_lands_in_the_early_stage_indian_saas_ranges(accounts):
+    live = int(accounts["churn_date"].isna().sum())
+    assert 60 <= live <= 80
+    tot = metrics.ttm_retention(accounts, config.AS_OF).iloc[0]
+    assert 0.88 <= tot["nrr"] <= 1.0
+    seg = metrics.ttm_retention(accounts, config.AS_OF, "segment").set_index("group")["logo_churn"]
+    assert 0.20 <= seg["SMB"] <= 0.30
+    assert 0.10 <= seg["Mid-market"] <= 0.18
+    assert 0.05 <= seg["Enterprise"] <= 0.10  # Enterprise churn is never below 5%
+
+
+def test_money_is_formatted_in_lakhs():
+    assert config.format_money(840_000) == "₹8.4L"
+    assert config.format_money(-60_000) == "-₹0.6L"
+    assert config.format_money(3_690_000) == "₹36.9L"
