@@ -160,4 +160,4 @@ The output is deterministic for a given seed and package versions.
 
 ## License
 
-No license has been chosen yet. Add one before inviting reuse.
+MIT. See [LICENSE](LICENSE).
